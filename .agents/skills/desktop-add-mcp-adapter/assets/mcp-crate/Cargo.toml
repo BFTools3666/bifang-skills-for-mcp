@@ -5,6 +5,10 @@ edition.workspace = true
 rust-version.workspace = true
 description = "通过 stdio 提供中性脚手架状态的 MCP 服务"
 
+[[bin]]
+name = "example_tool_mcp_bin"
+path = "src/main.rs"
+
 [dependencies]
 example_tool_core.workspace = true
 rmcp.workspace = true

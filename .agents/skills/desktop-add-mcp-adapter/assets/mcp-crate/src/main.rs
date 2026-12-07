@@ -51,7 +51,7 @@ impl ScaffoldServer {
 impl ServerHandler for ScaffoldServer {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build()).with_server_info(
-            Implementation::new(env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION")),
+            Implementation::new(env!("CARGO_BIN_NAME"), env!("CARGO_PKG_VERSION")),
         )
     }
 }
@@ -69,7 +69,7 @@ async fn main() -> ExitCode {
     let mut args = env::args_os().skip(1);
     match (args.next().as_deref(), args.next()) {
         (Some(flag), None) if flag == "--version" => {
-            println!("{} v{}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"));
+            println!("{} v{}", env!("CARGO_BIN_NAME"), env!("CARGO_PKG_VERSION"));
             ExitCode::SUCCESS
         }
         (None, None) => match serve().await {
@@ -80,7 +80,7 @@ async fn main() -> ExitCode {
             }
         },
         _ => {
-            eprintln!("Usage: {} [--version]", env!("CARGO_PKG_NAME"));
+            eprintln!("Usage: {} [--version]", env!("CARGO_BIN_NAME"));
             ExitCode::FAILURE
         }
     }

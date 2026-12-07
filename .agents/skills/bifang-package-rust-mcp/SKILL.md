@@ -7,4 +7,4 @@ description: 为确认的原生系统构建并核对 Rust stdio MCP 发布二进
 
 先确认构建源码、原生宿主的系统和架构，然后依据 [打包表单](references/package-form.json) 选择目标。
 
-Harness 使用 Cargo release 构建该项目的 MCP 二进制，从当次编译报告中确认实际制品，收集后在副本上运行 `--version`。真实交付还需用选定 MCP 客户端运行收集的文件，核对工具发现与调用。交付时给出实际二进制、Harness 清单、版本及已验证的宿主。
+Harness 使用 Cargo release 构建该项目的 MCP 二进制，从当次编译报告中确认实际制品，在副本上核对版本和 stdio 协议。使用项目根的 `mcp-smoke.json` 确认需要验证的协议及一个能安全重复执行的工具。旧项目缺少该文件时，清单记录协议发现并标记工具验收未完成。真实交付在选定的 MCP 客户端再次验证工具发现和调用。交付时给出实际二进制、Harness 清单、版本及经过验证的宿主。

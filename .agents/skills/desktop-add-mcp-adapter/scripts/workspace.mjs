@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { stdioArguments } from '../references/stdio-smoke.mjs';
 
 const assets = new URL('../assets/', import.meta.url);
 const platforms = ['macos', 'windows', 'linux'];
@@ -37,6 +38,7 @@ export async function initialize({ root, identity, options, skillResource }) {
   const file = path.join(root, 'Cargo.toml');
   if (!fs.lstatSync(file, { throwIfNoEntry: false })) shared.initialize({ root, identity });
   const member = projectId + '_mcp';
+  const binary = projectId.endsWith('_mcp') ? projectId : member;
   const state = shared.workspace(root);
   if (state.facts['project-id'] !== projectId || state.facts.interfaces.includes('mcp')) {
     throw new Error('MCP 只能初始化到对应的共享核心，且同一项目只登记一次');
@@ -55,44 +57,70 @@ export async function initialize({ root, identity, options, skillResource }) {
     const target = path.join(root, member, relative);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, fs.readFileSync(new URL('mcp-crate/' + relative, assets), 'utf8')
-      .replaceAll('example_tool', projectId), { flag: 'wx' });
+      .replace(/example_tool_mcp_bin|example_tool/gu, placeholder =>
+        placeholder === 'example_tool_mcp_bin' ? binary : projectId), { flag: 'wx' });
   }
+  const examples = path.join(root, member, 'examples');
+  fs.mkdirSync(examples);
+  fs.copyFileSync(new URL('../references/product_tool.rs', import.meta.url), path.join(examples, 'product_tool.rs'),
+    fs.constants.COPYFILE_EXCL);
+  fs.copyFileSync(new URL('mcp-smoke.json', assets), path.join(root, 'mcp-smoke.json'), fs.constants.COPYFILE_EXCL);
   fs.writeFileSync(file, manifest);
   return { member };
 }
 
-export async function mcpWorkspace(root, skillResource) {
+export async function mcpWorkspace(root, skillResource, rustAdapterBinding) {
+  if (rustAdapterBinding) {
+    const { member, manifestPath, binary, targetPlatforms } = rustAdapterBinding;
+    if (!member.dependencies.some(dependency => dependency.name === 'rmcp' && dependency.kind === null)) {
+      throw new Error('所选 MCP 二进制的 Cargo 包缺少 rmcp 普通依赖');
+    }
+    return { member, manifestPath, binary, targetPlatforms };
+  }
   const shared = await sharedWorkspace(skillResource);
   const { facts, members, core } = shared.workspace(root);
-  const name = facts['project-id'] + '_mcp';
+  const projectId = facts['project-id'];
+  const name = projectId + '_mcp';
   const member = members.find(pkg => pkg.name === name);
-  if (!facts.interfaces.includes('mcp') || !member?.targets.some(target => target.name === name && target.kind.includes('bin')) ||
+  const binaries = member?.targets.filter(target => target.kind.includes('bin') &&
+    (target.name === name || (projectId.endsWith('_mcp') && target.name === projectId)));
+  if (!facts.interfaces.includes('mcp') || binaries?.length !== 1 ||
       !member.dependencies.some(dependency => dependency.name === 'rmcp' && dependency.kind === null) ||
       !member.dependencies.some(dependency => dependency.name === core.name && dependency.kind === null)) {
     throw new Error('项目缺少匹配的 Rust stdio MCP 成员、rmcp 或共享核心依赖');
   }
-  return { facts, member, core, manifestPath: path.relative(root, member.manifest_path).split(path.sep).join('/') };
+  if (member.version !== core.version) throw new Error('MCP 成员的 Cargo 版本与共享核心不一致');
+  return { member, core, binary: binaries[0].name, targetPlatforms: facts['target-platforms'],
+    manifestPath: path.relative(root, member.manifest_path).split(path.sep).join('/') };
 }
 
-export async function check({ root, skillResource, expectedProjectId }) {
-  const { facts, member, core, manifestPath } = await mcpWorkspace(root, skillResource);
-  if (expectedProjectId !== undefined && expectedProjectId !== facts['project-id']) {
+export async function check({ root, skillResource, expectedProjectId, rustAdapterBinding }) {
+  const { member, core, binary, targetPlatforms, manifestPath } = await mcpWorkspace(root, skillResource, rustAdapterBinding);
+  if (expectedProjectId !== undefined && member.name !== expectedProjectId + '_mcp') {
     throw new Error('项目 ID 与现有 MCP 成员不一致');
   }
   const manifest = ['--manifest-path', manifestPath];
+  const rustCore = core && path.relative(root, path.dirname(core.manifest_path)).split(path.sep).join('/');
+  const launch = stdioArguments(root);
   return {
     status: 'structure-verified',
     member: path.posix.dirname(manifestPath),
-    platforms: facts['target-platforms'],
-    unit: { cwd: '.', command: 'cargo', args: ['test', ...manifest, '-p', member.name, '-p', core.name], reporter: 'cargo',
-      cargo: { manifestPath, buildDirectory: '.' } },
+    binary,
+    platforms: targetPlatforms,
+    ...(rustCore ? { rustCore } : {}),
+    unit: { cwd: '.', command: 'cargo', args: ['test', ...manifest, '-p', member.name, ...(core ? ['-p', core.name] : [])], reporter: 'cargo',
+      cargo: { manifestPath, buildDirectory: '.' }, ...(core ? { includeFrameworkCore: true } : {}) },
     workspace: { technologies: ['Rust', 'MCP'], development: [
-      { id: 'mcp-version', cwd: '.', command: 'cargo', args: ['run', ...manifest, '--bin', member.name, '--', '--version'] },
+      ...(core ? [{ id: 'mcp-version', default: true, cwd: '.', command: 'cargo',
+        args: ['run', ...manifest, '--bin', binary, '--', '--version'] }] : []),
+      { id: 'mcp-stdio', cwd: '.', command: 'cargo', args: ['run', '--quiet', ...manifest, '--bin', binary,
+        ...(launch.length ? ['--', ...launch] : [])] },
     ] },
   };
 }
 
 export async function version(context) {
+  if (context.rustAdapterBinding) return context.rustAdapterBinding.member.version;
   return (await sharedWorkspace(context.skillResource)).version(context);
 }
 

@@ -15,9 +15,9 @@ node scripts/harness.mjs load --role developer --select mcp.adapter --cache-dir 
 node scripts/harness.mjs form create --workspace-members --phase capabilities
 ```
 
-创建时选择 `mcp.adapter`。Workspace 的 `mcp-version` 开发入口可快速构建并显示服务器版本。构建所选标签或提交时选择 `mcp.package` 和对应的原生目标，由 Harness 收集二进制和校验清单。使用同级检出的包联调时，传入 `--packs-dir` 指向它们的共同父目录。
+创建时选择 `mcp.adapter`。Workspace 的 `mcp-version` 开发入口可快速构建并显示服务器版本。`pnpm run dev <成员 ID> mcp-stdio` 启动真实 stdio 服务，等待宿主发送协议消息。构建所选标签或提交时选择 `mcp.package` 和对应的原生目标，由 Harness 收集二进制和校验清单。使用同级检出的包联调时，传入 `--packs-dir` 指向它们的共同父目录。
 
-自动接入既有项目时，Harness 根据 Cargo Workspace 的 `interfaces` 中登记的 `mcp` 识别 `<projectId>_mcp` 成员，并检查该目录中的二进制及其 `rmcp` 和共享 Core 依赖。
+自动接入既有项目时，Harness 优先识别 Cargo Workspace 的 `interfaces` 中登记的 `mcp` 成员，核对二进制及其 `rmcp`、共享 Core 依赖和版本。其他 Cargo 项目可按已有 rmcp stdio 二进制识别，沿用包名、公开二进制名和现有目录。候选需要明确选择时，用 `upgrade --adopt --adoption-bindings <映射 JSON>` 完成接入预览。
 
 ## 直接创建与验证
 
@@ -31,4 +31,10 @@ cargo test --workspace
 cargo build --release -p demo_tool_mcp --message-format=json
 ```
 
-从 Cargo `compiler-artifact` 消息的 `executable` 读取 `demo_tool_mcp` 的实际路径。在 MCP 宿主添加该绝对路径作为 stdio server 的 `command`，`args` 使用空数组。启动后列出工具并调用 `status`，返回 `initialized: true` 和 `product_definition_required: true`。
+从 Cargo `compiler-artifact` 消息中匹配 `target.name` 为 `demo_tool_mcp` 且 `target.kind` 含 `bin` 的记录，读取 `executable` 绝对路径。Windows 使用对应 `.exe`。归档交付时用 Harness 清单里的副本路径。将该路径作为宿主的 stdio `command`，`args` 使用空数组。连接后列出工具并调用 `status`，返回 `initialized: true` 和 `product_definition_required: true`。
+
+用共用验收脚本验证开发二进制或归档副本。最后一个参数是含 `mcp-smoke.json` 的项目根，在该根目录运行时也可省略。 [宿主配置与产品验收](.agents/skills/desktop-add-mcp-adapter/references/mcp-baseline.md)
+
+```sh
+node /绝对路径/stdio-smoke.mjs /Cargo报告中的绝对路径/demo_tool_mcp /项目绝对路径/demo_tool
+```

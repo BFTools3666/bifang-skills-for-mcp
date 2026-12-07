@@ -3,9 +3,9 @@
   "title": "Rust stdio MCP 原生二进制",
   "targetPrompt": "选择运行 MCP 宿主的原生构建系统",
   "targets": [
-    { "value": "mcp-macos", "label": "MCP macOS 原生二进制", "workflow": "ship", "guidance": "在对应 macOS 架构构建，并在收集的二进制上读取版本。" },
-    { "value": "mcp-windows", "label": "MCP Windows 原生二进制", "workflow": "ship", "guidance": "在对应 Windows 架构构建，并在收集的二进制上读取版本。" },
-    { "value": "mcp-linux", "label": "MCP Linux 原生二进制", "workflow": "ship", "guidance": "在对应 Linux 架构构建，并在收集的二进制上读取版本。" }
+    { "value": "mcp-macos", "label": "MCP macOS 原生二进制", "workflow": "ship", "guidance": "在对应 macOS 架构构建，并在归档副本上验证版本和 stdio。" },
+    { "value": "mcp-windows", "label": "MCP Windows 原生二进制", "workflow": "ship", "guidance": "在对应 Windows 架构构建，并在归档副本上验证版本和 stdio。" },
+    { "value": "mcp-linux", "label": "MCP Linux 原生二进制", "workflow": "ship", "guidance": "在对应 Linux 架构构建，并在归档副本上验证版本和 stdio。" }
   ],
   "confirmations": [
     "核对运行 MCP 宿主的系统、CPU 架构和本次构建的源码版本。",

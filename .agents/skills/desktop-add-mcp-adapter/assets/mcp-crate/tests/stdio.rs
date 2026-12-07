@@ -9,14 +9,30 @@ use tokio::{
     time::timeout,
 };
 
-const EXECUTABLE: &str = env!("CARGO_BIN_EXE_example_tool_mcp");
+const EXECUTABLE: &str = env!("CARGO_BIN_EXE_example_tool_mcp_bin");
+const LEGACY: &str = "2025-11-25";
+const MODERN: &str = "2026-07-28";
+
+enum Protocol {
+    Legacy,
+    Modern,
+}
 
 fn request(id: u32, method: &str, params: Value) -> Value {
     json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params})
 }
 
 #[tokio::test]
-async fn lists_and_calls_status_over_stdio() -> Result<(), Box<dyn Error>> {
+async fn legacy_client_lists_and_calls_status() -> Result<(), Box<dyn Error>> {
+    lists_and_calls_status(Protocol::Legacy).await
+}
+
+#[tokio::test]
+async fn modern_client_lists_and_calls_status() -> Result<(), Box<dyn Error>> {
+    lists_and_calls_status(Protocol::Modern).await
+}
+
+async fn lists_and_calls_status(protocol: Protocol) -> Result<(), Box<dyn Error>> {
     let mut process = Command::new(EXECUTABLE)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -26,39 +42,49 @@ async fn lists_and_calls_status_over_stdio() -> Result<(), Box<dyn Error>> {
     let mut input = process.stdin.take().expect("server stdin must be piped");
     let mut output = BufReader::new(process.stdout.take().expect("server stdout must be piped"));
 
+    let client = json!({"name": "stdio-test", "version": "1"});
+    let modern = matches!(protocol, Protocol::Modern);
+    let modern_meta = json!({
+        "io.modelcontextprotocol/protocolVersion": MODERN,
+        "io.modelcontextprotocol/clientInfo": client,
+        "io.modelcontextprotocol/clientCapabilities": {},
+    });
+    let init = if modern {
+        request(1, "server/discover", json!({"_meta": modern_meta}))
+    } else {
+        request(
+            1,
+            "initialize",
+            json!({
+                "protocolVersion": LEGACY,
+                "capabilities": {},
+                "clientInfo": client,
+            }),
+        )
+    };
+    let mut list = json!({});
+    let mut call = json!({"name": "status", "arguments": {}});
+    let mut invalid = json!({"name": "status", "arguments": {"unexpected": true}});
+    if modern {
+        for params in [&mut list, &mut call, &mut invalid] {
+            params["_meta"] = modern_meta.clone();
+        }
+    }
     timeout(Duration::from_secs(10), async {
         let mut line = String::new();
-        for (message, id) in [
-            (
-                request(
-                    1,
-                    "initialize",
-                    json!({
-                        "protocolVersion": "2025-11-25",
-                        "capabilities": {},
-                        "clientInfo": {"name": "stdio-test", "version": "1"}
-                    }),
-                ),
-                Some(1),
-            ),
-            (
+        let mut messages = vec![(init, Some(1))];
+        if !modern {
+            messages.push((
                 json!({"jsonrpc": "2.0", "method": "notifications/initialized"}),
                 None,
-            ),
-            (request(2, "tools/list", json!({})), Some(2)),
-            (
-                request(3, "tools/call", json!({"name": "status", "arguments": {}})),
-                Some(3),
-            ),
-            (
-                request(
-                    4,
-                    "tools/call",
-                    json!({"name": "status", "arguments": {"unexpected": true}}),
-                ),
-                Some(4),
-            ),
-        ] {
+            ));
+        }
+        messages.extend([
+            (request(2, "tools/list", list), Some(2)),
+            (request(3, "tools/call", call), Some(3)),
+            (request(4, "tools/call", invalid), Some(4)),
+        ]);
+        for (message, id) in messages {
             input.write_all(format!("{message}\n").as_bytes()).await?;
             input.flush().await?;
             let Some(id) = id else { continue };
@@ -71,26 +97,28 @@ async fn lists_and_calls_status_over_stdio() -> Result<(), Box<dyn Error>> {
             let result = &response["result"];
             match id {
                 1 => {
-                    assert_eq!(result["protocolVersion"], "2025-11-25", "{response}");
-                    assert_eq!(
-                        result["serverInfo"]["name"],
-                        env!("CARGO_PKG_NAME"),
-                        "{response}"
-                    );
-                    assert_eq!(
-                        result["serverInfo"]["version"],
-                        env!("CARGO_PKG_VERSION"),
-                        "{response}"
-                    );
+                    let server = if modern {
+                        assert!(
+                            result["supportedVersions"]
+                                .as_array()
+                                .is_some_and(|versions| versions
+                                    .iter()
+                                    .any(|version| version == MODERN)),
+                            "{response}"
+                        );
+                        &result["_meta"]["io.modelcontextprotocol/serverInfo"]
+                    } else {
+                        assert_eq!(result["protocolVersion"], LEGACY, "{response}");
+                        &result["serverInfo"]
+                    };
+                    assert_eq!(server["name"], "example_tool_mcp_bin", "{response}");
+                    assert_eq!(server["version"], env!("CARGO_PKG_VERSION"), "{response}");
                 }
                 2 => {
-                    assert_eq!(
-                        result["tools"].as_array().map(Vec::len),
-                        Some(1),
-                        "{response}"
-                    );
-                    let tool = &result["tools"][0];
-                    assert_eq!(tool["name"], "status", "{response}");
+                    let tool = result["tools"]
+                        .as_array()
+                        .and_then(|tools| tools.iter().find(|tool| tool["name"] == "status"))
+                        .expect("tool list must include status");
                     assert_eq!(tool["annotations"]["readOnlyHint"], true, "{response}");
                     assert_eq!(
                         tool["inputSchema"]["additionalProperties"], false,
