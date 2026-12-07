@@ -4,12 +4,10 @@ import path from 'node:path';
 import { mcpWorkspace, nativePlatform } from '../../desktop-add-mcp-adapter/scripts/workspace.mjs';
 import { probeStdio } from '../../desktop-add-mcp-adapter/references/stdio-smoke.mjs';
 
-const nativeArch = { arm64: 'aarch64', x64: 'x86_64', ia32: 'i686' }[process.arch];
-const triplePlatform = { macos: 'darwin', windows: 'windows', linux: 'linux' }[nativePlatform];
 
 export async function packageTargets(context) {
   const { targetPlatforms } = await mcpWorkspace(context.root, context.skillResource, context.rustAdapterBinding);
-  return nativeArch && nativePlatform && targetPlatforms.includes(nativePlatform) ? ['mcp-' + nativePlatform] : [];
+  return nativePlatform && targetPlatforms.includes(nativePlatform) ? ['mcp-' + nativePlatform] : [];
 }
 
 export async function ship({ root, target, skillResource, rustAdapterBinding }) {
@@ -20,15 +18,9 @@ export async function ship({ root, target, skillResource, rustAdapterBinding }) 
   if (!targetPlatforms.includes(nativePlatform)) throw new Error('项目未启用 MCP 打包目标：' + target);
   const { assertDependencyLocks } = await import(skillResource('rust.dependency-review', 'scripts/project_lock_policy.mjs').href);
   const { policy } = assertDependencyLocks(root, { rustTestManifests: [manifestPath] });
-  const { resolveCargoDeviceTarget } = await import(skillResource('rust.core', 'scripts/cargo_device_config.mjs').href);
+  const { resolveCargoDeviceTarget, rustHostTriple } = await import(skillResource('rust.core', 'scripts/cargo_device_config.mjs').href);
   const artifactRoot = resolveCargoDeviceTarget({ projectRoot: root, manifestPath, buildDirectory: '.' });
-  const rustc = spawnSync('rustc', ['-vV'], { cwd: root, encoding: 'utf8', timeout: 30_000 });
-  const triple = /^host: ([a-z0-9_-]+)$/mu.exec(rustc.stdout ?? '')?.[1];
-  if (rustc.status !== 0 || !triple) throw new Error('无法识别当前 Rust 原生目标：' + (rustc.error?.message ?? rustc.stderr));
-  const [arch, ...tripleParts] = triple.split('-');
-  if (arch !== nativeArch || !tripleParts.includes(triplePlatform)) {
-    throw new Error('Rust 原生目标与本机系统或架构不一致：' + triple);
-  }
+  const triple = rustHostTriple(root);
   const args = ['build', '--release', '--manifest-path', manifestPath, '--target', triple,
     '--package', member.name, '--bin', binary, '--message-format=json'];
   if (policy === 'tracked') args.push('--locked');
