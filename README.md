@@ -17,6 +17,8 @@ node scripts/harness.mjs form create --workspace-members --phase capabilities
 
 创建时选择 `mcp.adapter`。Workspace 的 `mcp-version` 开发入口可快速构建并显示服务器版本。构建所选标签或提交时选择 `mcp.package` 和对应的原生目标，由 Harness 收集二进制和校验清单。使用同级检出的包联调时，传入 `--packs-dir` 指向它们的共同父目录。
 
+自动接入既有项目时，Harness 根据 Cargo Workspace 的 `interfaces` 中登记的 `mcp` 识别 `<projectId>_mcp` 成员，并检查该目录中的二进制及其 `rmcp` 和共享 Core 依赖。
+
 ## 直接创建与验证
 
 在本包目录执行。项目目录须为新目录，其父目录须已存在。同级的 `bifang-skills-for-rust` 是默认共用包，也可以传 `--rust-core <能力包目录>`。直接创建默认选用当前系统。

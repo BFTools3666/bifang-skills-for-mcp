@@ -74,12 +74,15 @@ export async function mcpWorkspace(root, skillResource) {
   return { facts, member, core, manifestPath: path.relative(root, member.manifest_path).split(path.sep).join('/') };
 }
 
-export async function check({ root, skillResource }) {
+export async function check({ root, skillResource, expectedProjectId }) {
   const { facts, member, core, manifestPath } = await mcpWorkspace(root, skillResource);
+  if (expectedProjectId !== undefined && expectedProjectId !== facts['project-id']) {
+    throw new Error('项目 ID 与现有 MCP 成员不一致');
+  }
   const manifest = ['--manifest-path', manifestPath];
   return {
     status: 'structure-verified',
-    member: member.name,
+    member: path.posix.dirname(manifestPath),
     platforms: facts['target-platforms'],
     unit: { cwd: '.', command: 'cargo', args: ['test', ...manifest, '-p', member.name, '-p', core.name], reporter: 'cargo',
       cargo: { manifestPath, buildDirectory: '.' } },
@@ -98,14 +101,10 @@ export async function renderVersion(context) {
 }
 
 export function detect({ directory, technologies, cargoFacts, files }) {
-  if (!technologies.has('Rust') || !cargoFacts.interfaces.includes('mcp') || !cargoFacts.projectId) return null;
-  const member = path.posix.join(directory, cargoFacts.projectId + '_mcp');
-  const manifest = files.readText(path.posix.join(member, 'Cargo.toml'));
-  const source = files.mark(path.posix.join(member, 'src/main.rs'));
-  const detected = manifest && /^rmcp\.workspace\s*=\s*true\b/mu.test(manifest) && source;
+  if (!cargoFacts.projectId || directory !== cargoFacts.projectId + '_mcp' || !technologies.has('Rust') ||
+      !cargoFacts.interfaces.includes('mcp') || !files.mark(path.posix.join(directory, 'Cargo.toml'))) return null;
   return {
     selection: ['mcp.adapter'],
     targets: cargoFacts.platforms,
-    ...(!detected ? { reason: '需要已登记的 stdio MCP 成员及其 rmcp 依赖' } : {}),
   };
 }

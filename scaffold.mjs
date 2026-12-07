@@ -29,7 +29,7 @@ try {
     const staging = fs.mkdtempSync(path.join(path.dirname(root), '.mcp-scaffold-'));
     try {
       await initialize({ root: staging, identity, skillResource });
-      result = await check({ root: staging, skillResource });
+      result = await check({ root: staging, skillResource, expectedProjectId: projectId });
       if (fs.lstatSync(root, { throwIfNoEntry: false })) throw new Error('创建目标已存在：' + root);
       fs.renameSync(staging, root);
     } catch (error) {
@@ -37,9 +37,8 @@ try {
       throw error;
     }
   } else {
-    result = await check({ root, skillResource });
+    result = await check({ root, skillResource, expectedProjectId: projectId });
   }
-  if (result.member !== projectId + '_mcp') throw new Error('项目 ID 与现有 MCP 成员不一致');
   process.stdout.write(JSON.stringify({ root, ...result }, null, 2) + '\n');
 } catch (error) {
   process.stderr.write(error.message + '\n');
