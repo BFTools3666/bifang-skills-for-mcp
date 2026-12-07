@@ -1,0 +1,32 @@
+# bifang-skills-for-mcp
+
+Rust MCP 能力包，用于生成由本地宿主通过 stdio 启动的工具服务。工作区复用毕方共用 Rust Core。模板使用官方 Rust MCP SDK 和 Tokio，提供一个只读 `status` 工具用于验证接线。 [官方 Rust MCP SDK](https://github.com/modelcontextprotocol/rust-sdk)
+
+- [MCP 适配器](.agents/skills/desktop-add-mcp-adapter/SKILL.md)负责创建、结构核对、接入检测、版本与工具契约。
+- [原生二进制打包](.agents/skills/bifang-package-rust-mcp/SKILL.md)负责构建与验收。
+
+## 通过 Harness 使用
+
+在已登记 `mcp` 能力包的 Harness 目录同步并加载。 [毕方 Harness](https://github.com/BFTools3666/bifang-harness)
+
+```sh
+node scripts/harness.mjs packs sync --pack mcp --pack rust --pack git --pack version --pack release
+node scripts/harness.mjs load --role developer --select mcp.adapter
+node scripts/harness.mjs form create --workspace-members --phase capabilities
+```
+
+创建时选择 `mcp.adapter`。Workspace 的 `mcp-version` 开发入口可快速构建并显示服务器版本。构建所选标签或提交时选择 `mcp.package` 和对应的原生目标，由 Harness 收集二进制和校验清单。使用同级检出的包联调时，传入 `--packs-dir` 指向它们的共同父目录。
+
+## 直接创建与验证
+
+在本包目录执行。项目目录须为新目录，其父目录须已存在。同级的 `bifang-skills-for-rust` 是默认共用包，也可以传 `--rust-core <能力包目录>`。直接创建默认选用当前系统。
+
+```sh
+node scaffold.mjs create /absolute/path/demo_tool demo_tool
+node scaffold.mjs check /absolute/path/demo_tool demo_tool
+cd /absolute/path/demo_tool
+cargo test --workspace
+cargo build --release -p demo_tool_mcp --message-format=json
+```
+
+从 Cargo `compiler-artifact` 消息的 `executable` 读取 `demo_tool_mcp` 的实际路径。在 MCP 宿主添加该绝对路径作为 stdio server 的 `command`，`args` 使用空数组。启动后列出工具并调用 `status`，返回 `initialized: true` 和 `product_definition_required: true`。

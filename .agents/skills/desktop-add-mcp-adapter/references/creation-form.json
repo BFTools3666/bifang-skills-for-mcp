@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "title": "Rust stdio MCP 项目配置",
+  "requirePlatformsFor": ["mcp.adapter"],
+  "targetPlatforms": {
+    "label": "运行 MCP 宿主的系统",
+    "options": [
+      { "value": "macos", "label": "macOS", "when": { "capabilities": ["mcp.adapter"] } },
+      { "value": "windows", "label": "Windows", "when": { "capabilities": ["mcp.adapter"] } },
+      { "value": "linux", "label": "Linux", "when": { "capabilities": ["mcp.adapter"] } }
+    ]
+  },
+  "fields": []
+}

@@ -1,0 +1,16 @@
+[package]
+name = "example_tool_mcp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "通过 stdio 提供中性脚手架状态的 MCP 服务"
+
+[dependencies]
+example_tool_core.workspace = true
+rmcp.workspace = true
+serde.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tokio = { workspace = true, features = ["process", "time"] }

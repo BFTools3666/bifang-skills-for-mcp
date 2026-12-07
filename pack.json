@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "mcp",
+  "title": "Rust MCP",
+  "repository": {
+    "url": "https://github.com/BFTools3666/bifang-skills-for-mcp",
+    "branch": "main"
+  },
+  "capabilities": [
+    {
+      "id": "mcp.adapter",
+      "title": "Rust stdio MCP 项目适配器",
+      "keywords": ["MCP", "Rust MCP", "stdio", "rmcp", "工具服务"],
+      "phase": "implement",
+      "skill": ".agents/skills/desktop-add-mcp-adapter/SKILL.md",
+      "requires": ["rust.core", "rust.dependency-review"],
+      "includes": ["mcp.package"],
+      "projectEntry": true,
+      "memberSuffix": "mcp",
+      "memberProjectId": true,
+      "workspaceLayout": "nested",
+      "creationForm": "references/creation-form.json",
+      "hooks": {
+        "initialize": ".agents/skills/desktop-add-mcp-adapter/scripts/workspace.mjs",
+        "check": ".agents/skills/desktop-add-mcp-adapter/scripts/workspace.mjs",
+        "detect": ".agents/skills/desktop-add-mcp-adapter/scripts/workspace.mjs",
+        "version": ".agents/skills/desktop-add-mcp-adapter/scripts/workspace.mjs",
+        "renderVersion": ".agents/skills/desktop-add-mcp-adapter/scripts/workspace.mjs"
+      },
+      "omitFromDownstream": ["assets", "scripts"]
+    },
+    {
+      "id": "mcp.package",
+      "title": "构建 Rust stdio MCP 原生制品",
+      "keywords": ["MCP 打包", "MCP 二进制"],
+      "phase": "deliver",
+      "skill": ".agents/skills/bifang-package-rust-mcp/SKILL.md",
+      "requires": ["mcp.adapter"],
+      "packageForm": "references/package-form.json",
+      "hooks": {
+        "ship": ".agents/skills/bifang-package-rust-mcp/scripts/release.mjs"
+      },
+      "omitFromDownstream": ["scripts"]
+    }
+  ]
+}
