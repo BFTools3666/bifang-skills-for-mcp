@@ -7,11 +7,11 @@ Rust MCP 能力包，用于生成由本地宿主通过 stdio 启动的工具服�
 
 ## 通过 Harness 使用
 
-在已登记 `mcp` 能力包的 Harness 目录同步并加载。 [毕方 Harness](https://github.com/BFTools3666/bifang-harness)
+在已登记 `mcp` 能力包的 Harness 目录中运行以下命令。同步会自动拉取依赖。把返回的 `cache` 路径传给加载命令，并沿用到选定能力后的创建表单与项目创建。 [毕方 Harness](https://github.com/BFTools3666/bifang-harness)
 
 ```sh
-node scripts/harness.mjs packs sync --pack mcp --pack rust --pack git --pack version --pack release
-node scripts/harness.mjs load --role developer --select mcp.adapter
+node scripts/harness.mjs packs sync --pack mcp
+node scripts/harness.mjs load --role developer --select mcp.adapter --cache-dir '<同步返回的 cache 路径>'
 node scripts/harness.mjs form create --workspace-members --phase capabilities
 ```
 
