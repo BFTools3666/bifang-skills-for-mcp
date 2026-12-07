@@ -32,7 +32,7 @@
     {
       "id": "mcp.package",
       "title": "构建 Rust stdio MCP 原生制品",
-      "keywords": ["MCP 打包", "MCP 二进制"],
+      "keywords": ["MCP 打包", "MCP 二进制", "归档验收"],
       "phase": "deliver",
       "skill": ".agents/skills/bifang-package-rust-mcp/SKILL.md",
       "requires": ["mcp.adapter"],
