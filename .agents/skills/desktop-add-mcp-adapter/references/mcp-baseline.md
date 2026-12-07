@@ -4,7 +4,7 @@
 
 - 复用共享 Rust Core。中性 `status` 工具调用 `scaffold_status`，初始化前保留这一只读结果。工具实现放在单独的 Cargo 二进制成员。
 - 使用官方 `rmcp` 的 `server`、`macros` 和 `transport-io` 特性，以及 Tokio current-thread runtime。服务由本地客户端启动，标准输出用于 JSON-RPC，诊断使用标准错误。 [官方 SDK](https://github.com/modelcontextprotocol/rust-sdk)
-- 当前模板声明 `rmcp 3.12.1`、`serde 1.0.229` 和 `serde_json 1.0.154` 兼容下界。Tokio 由共用 Cargo 工作区声明。现有项目通过 `rust.dependency-review` 核对 registry、最小特性和实际工具链。 [rmcp 3.12.1](https://crates.io/crates/rmcp/3.12.1)
+- 当前模板声明 `rmcp 3.12.1`、`serde 1.0.229` 和 `serde_json 1.0.157` 兼容下界。Tokio 由共用 Cargo 工作区声明。现有项目通过 `rust.dependency-review` 核对 registry、最小特性和实际工具链。 [rmcp 3.12.1](https://crates.io/crates/rmcp/3.12.1)
 - 宿主以绝对路径启动二进制。关闭 stdin 应使服务退出。HTTP 传输须按项目明确的部署和授权需求设计。 [MCP 传输规范](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports)
 
 ## 工具契约
