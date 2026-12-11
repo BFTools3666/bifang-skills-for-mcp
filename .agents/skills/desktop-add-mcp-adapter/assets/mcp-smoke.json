@@ -4,6 +4,6 @@
   "tool": {
     "name": "status",
     "arguments": {},
-    "expectedStructuredContent": { "initialized": true, "product_definition_required": true }
+    "expectedStructuredContent": { "initialized": true, "productDefinitionRequired": true }
   }
 }

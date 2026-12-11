@@ -133,7 +133,7 @@ async fn lists_and_calls_status(protocol: Protocol) -> Result<(), Box<dyn Error>
                     result["structuredContent"],
                     json!({
                         "initialized": true,
-                        "product_definition_required": true
+                        "productDefinitionRequired": true
                     }),
                     "{response}"
                 ),

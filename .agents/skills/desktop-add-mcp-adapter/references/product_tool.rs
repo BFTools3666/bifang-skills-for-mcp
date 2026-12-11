@@ -16,18 +16,22 @@ use serde::{Deserialize, Serialize};
 const LOOKUP_TIMEOUT: Duration = Duration::from_secs(2);
 
 #[derive(Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
 struct ReadNote {
     /// The note ID within the viewer's permitted collection.
     note_id: String,
 }
 
+/// Stable failure codes, layered with `.` like the service error codes.
 #[derive(Serialize, JsonSchema)]
-#[serde(rename_all = "snake_case")]
 enum NoteError {
+    #[serde(rename = "note.forbidden")]
     Forbidden,
+    #[serde(rename = "note.notFound")]
     NotFound,
+    #[serde(rename = "note.timedOut")]
     TimedOut,
+    #[serde(rename = "note.cancelled")]
     Cancelled,
 }
 

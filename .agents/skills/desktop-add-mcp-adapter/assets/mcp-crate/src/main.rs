@@ -18,6 +18,7 @@ use serde::{Deserialize, Serialize};
 struct StatusRequest {}
 
 #[derive(Serialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
 struct StatusResponse {
     initialized: bool,
     product_definition_required: bool,
