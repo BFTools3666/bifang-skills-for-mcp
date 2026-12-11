@@ -13,7 +13,7 @@
 
 输入结构不合法时，在调用 core 前返回错误。值域、跨字段关系、业务权限和资源状态由 core 判断。工具输出使用结构化字段，复用业务错误标识。保留协议 stdout 的纯净性，把诊断写入 stderr 并去除敏感数据。
 
-生成工程另附 `examples/product_tool.rs`。既有项目可从 [产品工具示例](product_tool.rs) 取得同一份代码。运行 `cargo run --example product_tool --manifest-path <MCP 成员 Cargo.toml>` 可从客户端试用只读 `read_note`。`note_id: "demo/welcome"` 返回标题，`"demo/missing"` 返回 `not_found`，`"private/welcome"` 返回 `forbidden`。业务失败写入 `structuredContent` 并设置 `isError`。参数类型不符时由 SDK 在调用业务代码前拒绝，并返回 `isError`。未知工具或消息格式无效时返回 JSON-RPC 错误。示例把授权置于实际读取边界，并让异步读取遵守请求取消和超时。真实写入应在提交前检查取消，记录已完成的结果，并根据业务语义判断是否允许重试。 [MCP 工具错误规范](https://modelcontextprotocol.io/specification/2026-07-28/server/tools#error-handling)
+生成工程另附 `examples/product_tool.rs`。既有项目可从 [产品工具示例](product_tool.rs) 取得同一份代码。运行 `cargo run --example product_tool --manifest-path <MCP 成员 Cargo.toml>` 可从客户端试用只读 `read_note`。`noteId: "demo/welcome"` 返回标题，`"demo/missing"` 返回 `note.notFound`，`"private/welcome"` 返回 `note.forbidden`。业务失败写入 `structuredContent` 并设置 `isError`。参数类型不符时由 SDK 在调用业务代码前拒绝，并返回 `isError`。未知工具或消息格式无效时返回 JSON-RPC 错误。示例把授权置于实际读取边界，并让异步读取遵守请求取消和超时。真实写入应在提交前检查取消，记录已完成的结果，并根据业务语义判断是否允许重试。 [MCP 工具错误规范](https://modelcontextprotocol.io/specification/2026-07-28/server/tools#error-handling)
 
 ## 验收
 

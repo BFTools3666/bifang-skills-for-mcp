@@ -31,7 +31,7 @@ cargo test --workspace
 cargo build --release -p demo_tool_mcp --message-format=json
 ```
 
-从 Cargo `compiler-artifact` 消息中匹配 `target.name` 为 `demo_tool_mcp` 且 `target.kind` 含 `bin` 的记录，读取 `executable` 绝对路径。Windows 使用对应 `.exe`。归档交付时用 Harness 清单里的副本路径。将该路径作为宿主的 stdio `command`，`args` 使用空数组。连接后列出工具并调用 `status`，返回 `initialized: true` 和 `product_definition_required: true`。
+从 Cargo `compiler-artifact` 消息中匹配 `target.name` 为 `demo_tool_mcp` 且 `target.kind` 含 `bin` 的记录，读取 `executable` 绝对路径。Windows 使用对应 `.exe`。归档交付时用 Harness 清单里的副本路径。将该路径作为宿主的 stdio `command`，`args` 使用空数组。连接后列出工具并调用 `status`，返回 `initialized: true` 和 `productDefinitionRequired: true`。
 
 用共用验收脚本验证开发二进制或归档副本。最后一个参数是含 `mcp-smoke.json` 的项目根，在该根目录运行时也可省略。 [宿主配置与产品验收](.agents/skills/desktop-add-mcp-adapter/references/mcp-baseline.md)
 
