@@ -6,9 +6,11 @@
     "url": "https://github.com/BFTools3666/bifang-skills-for-mcp",
     "branch": "main"
   },
+  "developmentEnv": { "debug": { "RUST_BACKTRACE": "1" } },
   "capabilities": [
     {
       "id": "mcp.adapter",
+      "cargoBinary": { "dependency": "rmcp", "features": ["transport-io"], "source": "\\b(?:stdio\\s*\\(|rmcp\\s*::\\s*transport\\s*::[^;]*\\bstdio\\b)", "priority": 1 },
       "title": "Rust stdio MCP 项目适配器",
       "keywords": ["MCP", "Rust MCP", "stdio", "rmcp", "工具服务"],
       "phase": "implement",
@@ -31,6 +33,7 @@
     },
     {
       "id": "mcp.package",
+      "cargoBinaryOf": "mcp.adapter",
       "title": "构建 Rust stdio MCP 原生制品",
       "keywords": ["MCP 打包", "MCP 二进制", "归档验收"],
       "phase": "deliver",
