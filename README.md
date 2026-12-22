@@ -5,6 +5,8 @@ Rust MCP 能力包，用于生成由本地宿主通过 stdio 启动的工具服�
 - [MCP 适配器](.agents/skills/desktop-add-mcp-adapter/SKILL.md)负责创建、结构核对、接入检测、版本与工具契约。
 - [原生二进制打包](.agents/skills/bifang-package-rust-mcp/SKILL.md)负责构建与验收。
 
+同一产品同时提供 CLI 与 MCP 时，两端调用同一份领域库。 [CLI 与 MCP 共用领域库](https://github.com/BFTools3666/bifang-skills-for-cli/blob/main/.agents/skills/desktop-add-cli-adapter/references/cli-mcp-shared-core.md)
+
 ## 通过 Harness 使用
 
 在已登记 `mcp` 能力包的 Harness 目录中运行以下命令。同步会自动拉取依赖。把返回的 `cache` 路径传给加载命令，并沿用到选定能力后的创建表单与项目创建。 [毕方 Harness](https://github.com/BFTools3666/bifang-harness)
