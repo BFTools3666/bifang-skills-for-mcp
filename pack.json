@@ -20,7 +20,7 @@
       "projectEntry": true,
       "memberSuffix": "mcp",
       "memberProjectId": true,
-      "workspaceLayout": "nested",
+      "workspaceLayout": "flat",
       "creationForm": "references/creation-form.json",
       "hooks": {
         "initialize": ".agents/skills/desktop-add-mcp-adapter/scripts/workspace.mjs",
