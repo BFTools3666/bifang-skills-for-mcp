@@ -1,4 +1,4 @@
-//! 将 stdio MCP 工具请求转给共享核心。
+//! 默认采用单 crate 结构的 stdio MCP 入口；仅当需要多程序共享 Rust 逻辑时再提取共享领域库。
 
 use std::{env, error::Error, process::ExitCode};
 
@@ -40,10 +40,9 @@ impl ScaffoldServer {
         )
     )]
     async fn status(&self, Parameters(_): Parameters<StatusRequest>) -> Json<StatusResponse> {
-        let status = example_tool_core::scaffold_status().await;
         Json(StatusResponse {
-            initialized: status.initialized,
-            product_definition_required: status.product_definition_required,
+            initialized: true,
+            product_definition_required: true,
         })
     }
 }

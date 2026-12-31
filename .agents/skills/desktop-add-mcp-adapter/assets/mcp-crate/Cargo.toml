@@ -1,3 +1,23 @@
+[workspace]
+members = ["."]
+resolver = "3"
+
+[workspace.metadata.bifang-harness]
+project-id = "example_tool"
+target-platforms = []
+interfaces = ["mcp"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.0"
+
+[workspace.dependencies]
+rmcp = { version = "3.17.0", default-features = false, features = ["macros", "server", "transport-io"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tokio = { version = "1.55.0", default-features = false, features = ["macros", "rt"] }
+
 [package]
 name = "example_tool_mcp"
 version.workspace = true
@@ -10,7 +30,6 @@ name = "example_tool_mcp_bin"
 path = "src/main.rs"
 
 [dependencies]
-example_tool_core.workspace = true
 rmcp.workspace = true
 serde.workspace = true
 tokio.workspace = true

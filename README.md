@@ -1,6 +1,6 @@
 # bifang-skills-for-mcp
 
-Rust MCP 能力包，用于生成由本地宿主通过 stdio 启动的工具服务。工作区复用毕方共用 Rust Core。模板使用官方 Rust MCP SDK 和 Tokio，提供一个只读 `status` 工具用于验证接线。 [官方 Rust MCP SDK](https://github.com/modelcontextprotocol/rust-sdk)
+Rust MCP 能力包，用于生成由本地宿主通过 stdio 启动的工具服务。默认采用单 Crate 扁平结构，仅当需要多程序共享 Rust 业务时再提取共享领域库到 `framework/`。模板使用官方 Rust MCP SDK 和 Tokio，提供一个只读 `status` 工具用于验证接线。 [官方 Rust MCP SDK](https://github.com/modelcontextprotocol/rust-sdk)
 
 - [MCP 适配器](.agents/skills/desktop-add-mcp-adapter/SKILL.md)负责创建、结构核对、接入检测、版本与工具契约。
 - [原生二进制打包](.agents/skills/bifang-package-rust-mcp/SKILL.md)负责构建与验收。
