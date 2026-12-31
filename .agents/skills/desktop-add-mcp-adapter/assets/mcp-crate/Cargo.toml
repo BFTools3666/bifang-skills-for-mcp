@@ -13,10 +13,10 @@ edition = "2024"
 rust-version = "1.100.0"
 
 [workspace.dependencies]
-rmcp = { version = "3.17.0", default-features = false, features = ["macros", "server", "transport-io"] }
+rmcp = { version = "3.17.1", default-features = false, features = ["macros", "server", "transport-io"] }
 serde = { version = "1.0.230", features = ["derive"] }
-serde_json = "1.0.157"
-tokio = { version = "1.55.0", default-features = false, features = ["macros", "rt"] }
+serde_json = "1.0.158"
+tokio = { version = "1.55.1", default-features = false, features = ["macros", "rt"] }
 
 [package]
 name = "example_tool_mcp"
